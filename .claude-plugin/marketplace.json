@@ -1,0 +1,12 @@
+{
+  "name": "unhuman",
+  "owner": { "name": "Unhuman" },
+  "description": "The official Unhuman plugin for Claude Code.",
+  "plugins": [
+    {
+      "name": "unhuman",
+      "source": "./",
+      "description": "Checks at every session start that the folder is connected to Unhuman, so the team rules are loaded, and readies a project with /unhuman:setup."
+    }
+  ]
+}
