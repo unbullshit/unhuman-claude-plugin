@@ -1,4 +1,4 @@
-// SessionStart: is this folder connected to Unhuman, so the team rules are loaded? One line, a 3 s network
+// SessionStart: is this folder connected to Unhuman, so the team rules are loaded? One line, a 4.5 s network
 // budget, and it never blocks or fails the session: every outcome is a message and the exit code is 0.
 // Design: docs/superpowers/specs/2026-12-12-claude-code-plugin-design.md § 3, as changed by the owner's decision
 // after the spikes: the user-scope server is registered only for a saved personal token.
@@ -7,7 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const BUDGET_MS = 3000;
+const BUDGET_MS = 4500; // the owner's network sometimes needs ~3 s for initialize; hooks.json allows 5 s
 const DEFAULT_SERVER = "https://unhuman.unbs.cloud/api";
 const home = os.homedir();
 const TOKEN_FILE = path.join(home, ".unhuman", "mcp-headers.json");
@@ -15,6 +15,8 @@ const TOKEN_FILE = path.join(home, ".unhuman", "mcp-headers.json");
 const REGISTERED = "Unhuman is registered: reconnect with /mcp or start a new session.";
 const NOT_CONNECTED = "Unhuman: this folder is not connected — the team rules are not loaded. Run /unhuman:setup.";
 const REFUSED = "Unhuman: the key for this folder was refused (revoked or the device was disconnected) — run /unhuman:setup.";
+// A timeout proves nothing about the rules: Claude Code's own MCP connection is separate and may well be up.
+const SLOW = `Unhuman is slow to answer (no reply in ${BUDGET_MS / 1000} s). Check /mcp; if it shows connected, the team rules are loaded.`;
 const UNREACHABLE = "Unhuman is unreachable — the team rules are NOT loaded in this session. Work carefully; /mcp reconnects when it is back.";
 
 const readJson = (p) => {
@@ -98,8 +100,8 @@ async function check(url, auth) {
     if (res.status === 401 || res.status === 403) return REFUSED;
     const instructions = res.ok ? (await res.json())?.result?.instructions : null;
     return typeof instructions === "string" ? connected(instructions) : UNREACHABLE;
-  } catch {
-    return UNREACHABLE;
+  } catch (err) {
+    return err?.name === "TimeoutError" ? SLOW : UNREACHABLE;
   }
 }
 
