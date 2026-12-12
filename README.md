@@ -37,5 +37,5 @@ Off until switched on in `~/.unhuman/plugin.json`:
 
 Claude Code and Node ≥ 22. The scripts have no dependencies; nothing is installed and no hook runs `npx`.
 
-This repository is a mirror. The source lives in the Unhuman monorepo (`apps/claude-plugin`) and is released
-with `@unhuman/wsync-cli`, under the same version.
+This repository is a mirror. The source lives in the Unhuman monorepo (`apps/claude-plugin`) and is versioned
+on its own, apart from `@unhuman/wsync-cli`.

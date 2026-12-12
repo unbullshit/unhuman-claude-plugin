@@ -44,9 +44,14 @@ copy them into `.claude/skills/`: a second copy drifts.
 
 ## 5. Servers the team expects
 
-Read the workspace memory `setup/servers` (`wsync_read_memory`, `name: "setup/servers"`, `scope: "workspace"`).
-If it does not exist, say so and skip this step. It names the MCP servers the team expects, for example
-`notion`. For each one, check that its tools (`mcp__<name>__…`) are available in this session.
+Read the memory `setup/servers` at project scope first (`wsync_read_memory`, `name: "setup/servers"`,
+`scope: "project"`), then at workspace scope (`scope: "workspace"`). The servers the team expects are the union
+of both lists, for example `notion`. For each one, check that its tools (`mcp__<name>__…`) are available in this
+session.
+
+If neither exists, say so and ask whether to write it. Only after the person answers with the servers, write it
+at project scope (`wsync_write_memory`, `name: "setup/servers"`, `scope: "project"`): a device key may change
+only its own workstream's memories, not the workspace's.
 For a server that is missing, say where it is configured (`/mcp`, or the line or link the memory gives).
 Do not ask for its token.
 
