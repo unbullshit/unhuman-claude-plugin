@@ -35,30 +35,38 @@ const authOf = (headers) => {
   return v && !String(v).includes("${") ? String(v) : null;
 };
 
-/** The key of the nearest linked ancestor of `dir`: the rule of wsync-cli's headersHelper. */
-function nearestLinkKey(links, dir) {
+/** What `pick` gives for the entry of the nearest ancestor of `dir` (itself included) in `map`; `/a/bc` is not under `/a/b`. */
+function nearest(map, dir, pick = (v) => v) {
   const here = norm(dir);
   let best = null;
-  for (const [p, key] of Object.entries(links ?? {})) {
+  for (const [p, v] of Object.entries(map ?? {})) {
     const base = norm(p);
-    if (key && (here === base || here.startsWith(base + "/")) && (!best || base.length > best.base.length)) best = { base, key };
+    const got = pick(v);
+    if (got && (here === base || here.startsWith(base + "/")) && (!best || base.length > best.base.length)) best = { base, got };
   }
-  return best?.key ?? null;
+  return best?.got ?? null;
 }
 
-/** The `unhuman` server Claude Code loads for `dir`: local scope wins, then the project's `.mcp.json`, then user scope. */
+/** The `unhuman` server of the nearest `.mcp.json` in `dir` or above it: Claude Code reads them all, the nearest wins. */
+function projectServer(dir) {
+  for (let d = path.resolve(dir); ; d = path.dirname(d)) {
+    const entry = readJson(path.join(d, ".mcp.json"))?.mcpServers?.unhuman;
+    if (entry || d === path.dirname(d)) return entry ?? null;
+  }
+}
+
+/** The `unhuman` server Claude Code loads for `dir`: local scope of the nearest registered ancestor wins, then the
+ *  nearest `.mcp.json`, then user scope. */
 function registered(dir) {
   const cj = readJson(path.join(process.env.CLAUDE_CONFIG_DIR || home, ".claude.json"));
-  const here = norm(dir);
-  const local = Object.entries(cj?.projects ?? {}).find(([d]) => norm(d) === here)?.[1]?.mcpServers?.unhuman;
-  return local ?? readJson(path.join(dir, ".mcp.json"))?.mcpServers?.unhuman ?? cj?.mcpServers?.unhuman ?? null;
+  return nearest(cj?.projects, dir, (p) => p?.mcpServers?.unhuman) ?? projectServer(dir) ?? cj?.mcpServers?.unhuman ?? null;
 }
 
 /** The Authorization header that server's helper would print, or null. */
 function credential(entry, dir, links) {
   const token = () => authOf(readJson(TOKEN_FILE));
   if (String(entry.headersHelper ?? "").includes(".unhuman/mcp-headers.json")) return token();
-  const key = nearestLinkKey(links, dir);
+  const key = nearest(links, dir); // the rule of wsync-cli's headersHelper
   return authOf(entry.headers) ?? (key ? `Bearer ${key}` : null) ?? token();
 }
 
