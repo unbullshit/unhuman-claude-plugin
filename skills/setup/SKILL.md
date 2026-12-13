@@ -27,13 +27,13 @@ Are the `unhuman` tools available (`mcp__unhuman__wsync_list_memories` and the r
 
 ## 2. Workstream
 
-Call `wsync_workstreams` and name the workstream this folder uses. With a personal token there is no default:
+Call `mcp__unhuman__wsync_workstreams` and name the workstream this folder uses. With a personal token there is no default:
 ask which `projectKey` to use, pass it to the memory tools below, and suggest connecting a device (step 1) so
 the folder gets its own.
 
 ## 3. Memories
 
-Call `wsync_list_memories`. If the project has none, call `wsync_onboarding` and follow the procedure it
+Call `mcp__unhuman__wsync_list_memories`. If the project has none, call `mcp__unhuman__wsync_onboarding` and follow the procedure it
 returns to the end: read the code here and write the first memories. Nothing else runs onboarding.
 
 ## 4. Rules and skills
@@ -44,13 +44,13 @@ copy them into `.claude/skills/`: a second copy drifts.
 
 ## 5. Servers the team expects
 
-Read the memory `setup/servers` at project scope first (`wsync_read_memory`, `name: "setup/servers"`,
+Read the memory `setup/servers` at project scope first (`mcp__unhuman__wsync_read_memory`, `name: "setup/servers"`,
 `scope: "project"`), then at workspace scope (`scope: "workspace"`). The servers the team expects are the union
 of both lists, for example `notion`. For each one, check that its tools (`mcp__<name>__…`) are available in this
 session.
 
 If neither exists, say so and ask whether to write it. Only after the person answers with the servers, write it
-at project scope (`wsync_write_memory`, `name: "setup/servers"`, `scope: "project"`): a device key may change
+at project scope (`mcp__unhuman__wsync_write_memory`, `name: "setup/servers"`, `scope: "project"`): a device key may change
 only its own workstream's memories, not the workspace's.
 For a server that is missing, say where it is configured (`/mcp`, or the line or link the memory gives).
 Do not ask for its token.

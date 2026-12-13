@@ -1,6 +1,6 @@
 {
   "name": "unhuman",
-  "version": "0.5.4",
+  "version": "0.5.5",
   "description": "Unhuman for Claude Code: checks at every session start that this folder is connected to Unhuman, so the team rules are loaded, registers a saved personal token once, and readies a project with /unhuman:setup. Two optional guards (protect-project-config, no-ai-trace) are off until switched on in ~/.unhuman/plugin.json.",
   "author": { "name": "Unhuman" },
   "homepage": "https://unhuman.unbs.cloud",
